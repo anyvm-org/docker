@@ -18,6 +18,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# testrun.yml hands this run's GITHUB_TOKEN to anyvm inside the container
+# (and the guest can reach the container on the sshfs legs), so the token
+# gets read access only.
+permissions:
+  contents: read
+
 # Guest lists below cover every guest that can go through testrun.yml, and
 # each list is derived from the builders' own releases.json (arch set and
 # VM_SYNC_METHODS), not from guesswork.

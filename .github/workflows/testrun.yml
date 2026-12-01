@@ -34,8 +34,6 @@ jobs:
   test:
     runs-on: ${{ inputs.runs }}
     name: Test ${{ inputs.release }} ${{ inputs.arch }} ${{ inputs.sync }}
-    env:
-      GH_TOKEN: ${{ secrets.GH_TOKEN }}
     steps:
     - uses: actions/checkout@v7
     - name: Build image
@@ -43,16 +41,32 @@ jobs:
         set -e
         docker build -t testimage .
 
-    - name: Test 
+    - name: Test
       id: test
       shell: bash
+      env:
+        # anyvm.py lists the builder's releases through api.github.com and
+        # authenticates with GITHUB_TOKEN (or GH_TOKEN). Without it every
+        # leg calls the API anonymously from the runner's shared IP (60
+        # requests/hour) and gets HTTP 403 rate limit before the VM is even
+        # downloaded. The built-in per-run token is used, not an org PAT:
+        # it expires with the run and test.yml restricts it to
+        # contents: read, so a leak is harmless. That matters because on
+        # the sshfs legs the guest has a root ssh login into this
+        # container, where the token sits in the process environment. The
+        # built-in token's limit (1,000 requests/hour per repository)
+        # covers the whole matrix.
+        # `docker run -e GITHUB_TOKEN` hands it over by name: docker copies
+        # the value from this step's env, so it never appears on a command
+        # line.
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set -e
         mountdir=test
         mkdir -p ${mountdir}
         echo "anyvm" > ${mountdir}/justcheck.txt
         sudo chmod o+rw /dev/kvm
-        docker run --device /dev/kvm:/dev/kvm:rw \
+        docker run -e GITHUB_TOKEN --device /dev/kvm:/dev/kvm:rw \
         -v "$(pwd)/${mountdir}:/mnt/host" \
         testimage --debug --os "${{ inputs.os }}" \
         --release "${{ inputs.release }}" \
