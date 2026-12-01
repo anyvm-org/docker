@@ -48,7 +48,7 @@ jobs:
              "debian", "rockylinux", "almalinux", "openeuler", "alpine",
              "blissos", "hurd"]
         arch: ["aarch64", ""]
-        runs: ["ubuntu-24.04"]
+        runs: ["ubuntu-26.04"]
         sync: ["scp", "rsync"]
         exclude:
           # x86_64-only images: no aarch64 build exists to test.
@@ -103,7 +103,7 @@ jobs:
              "netbsd", "openbsd", "openindiana", "ubuntu", "debian",
              "openeuler", "alpine"]
         arch: ["aarch64", ""]
-        runs: ["ubuntu-24.04"]
+        runs: ["ubuntu-26.04"]
         exclude:
           - os: hyprbsd
             arch: aarch64
@@ -140,7 +140,7 @@ jobs:
              "omnios", "openindiana", "tribblix", "ubuntu", "debian",
              "rockylinux", "almalinux", "openeuler", "alpine", "hurd"]
         arch: ["aarch64", ""]
-        runs: ["ubuntu-24.04"]
+        runs: ["ubuntu-26.04"]
         exclude:
           - os: hyprbsd
             arch: aarch64
