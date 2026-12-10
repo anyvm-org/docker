@@ -41,7 +41,7 @@ RUN apt-get update && apt-get --no-install-recommends -y install \
     nfs-kernel-server \
     openssh-server dropbear
 
-ENV ANYVM_VER=0.7.8
+ENV ANYVM_VER=0.7.9
 
 WORKDIR /anyvm.org
 ENV WORKDIR=/anyvm.org
@@ -52,7 +52,7 @@ ENV WORKDIR=/anyvm.org
 # a matched, reproducible pair; the raw path serves whatever the tag points
 # at and is the same channel the *-vm actions were moved off. The asset is
 # published by anyvm's release-asset.yml on every release and is
-# byte-identical to the tagged source (verified by sha256 for v0.7.8).
+# byte-identical to the tagged source (verified by sha256 for v0.7.9).
 ADD https://github.com/anyvm-org/anyvm/releases/download/v${ANYVM_VER}/anyvm.py ${WORKDIR}/anyvm.py
 
 
