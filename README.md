@@ -94,6 +94,38 @@ docker run --rm -it ghcr.io/anyvm-org/anyvm --os freebsd -- uname -a
 ## 📖 More Information
 For a full list of supported operating systems and advanced options, please visit the [AnyVM Main Repository](https://github.com/anyvm-org/anyvm).
 
+## Docker Hub publishing (optional)
+
+GHCR publishing stays enabled on every branch push and published release.
+To also publish `YOUR_DOCKER_ID/anyvm` to Docker Hub:
+
+1. Create a free Docker Personal account and a **public** `anyvm` repository in your personal namespace.
+2. Create a [personal access token](https://docs.docker.com/security/access-tokens/personal-access-tokens/)
+   with **Repo Read & Write**, not Delete, and an expiration date. Leave Cloud Sandboxes access off.
+3. In this GitHub repository, open **Settings > Secrets and variables > Actions**.
+   Under **Secrets**, add `DOCKERHUB_USERNAME` (your Docker ID) and `DOCKERHUB_TOKEN` (the PAT).
+   Under **Variables**, add `DOCKERHUB_ENABLED` with the value `true`.
+
+Docker Hub publishing runs only on default-branch pushes and published releases.
+Both registries receive the same `linux/amd64` and `linux/arm64` build and tag rules:
+the branch name on pushes, the release tag plus `latest` on releases.
+Before the first release, use `docker pull YOUR_DOCKER_ID/anyvm:main`
+(replace `main` if your default branch differs).
+Missing credentials fail the opted-in run explicitly; without opt-in, GHCR works as before.
+
+Enable account 2FA, keep credentials out of issues and logs, and rotate the PAT before
+it expires. Personal PATs apply to **all repositories your account can access**, not
+just `anyvm`; use an account with minimal repository access. Public images are
+visible to everyone, so never bake secrets or private files into the image.
+
+[Docker Personal limits](https://docs.docker.com/docker-hub/usage/): unlimited public
+repositories, up to one private repository, and 200 authenticated pulls per six
+hours; anonymous pulls are limited to 100 per IPv4 address or IPv6 /64 subnet per
+six hours. Fair-use and abuse throttling still apply. Keep GHCR as an alternative
+for high-volume consumers. Docker Hub's
+[GitHub OIDC authentication](https://docs.docker.com/security/access-tokens/)
+is not available for Docker Personal, so this free-account setup uses a PAT.
+
 <div align="center">
   <br />
   <sub>Built with ❤️ by the AnyVM Team</sub>
