@@ -13,6 +13,8 @@ permissions:
 env:
   # Override GHCR image name via repo variable GHCR_IMAGE_NAME; defaults to repo name.
   GHCR_IMAGE: ghcr.io/${{ github.repository_owner }}/anyvm
+  # Docker Hub credentials are only used on the default branch and releases.
+  DOCKERHUB_PUBLISH: ${{ vars.DOCKERHUB_ENABLED == 'true' && (github.event_name == 'release' || (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))) }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,6 +25,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Check Docker Hub configuration
+        if: env.DOCKERHUB_PUBLISH == 'true'
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [[ -z "$DOCKERHUB_USERNAME" || -z "$DOCKERHUB_TOKEN" ]]; then
+            echo "::error::Docker Hub publishing requires DOCKERHUB_USERNAME and DOCKERHUB_TOKEN repository secrets."
+            exit 1
+          fi
+
+      - name: Docker Hub publishing skipped
+        if: env.DOCKERHUB_PUBLISH != 'true'
+        run: echo "::notice::Docker Hub publishing is opt-in (DOCKERHUB_ENABLED=true) and limited to the default branch and published releases. GHCR publishing is unchanged."
+
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -41,6 +59,7 @@ jobs:
         with:
           images: |
             ${{ env.GHCR_IMAGE }}
+            ${{ env.DOCKERHUB_PUBLISH == 'true' && format('{0}/anyvm', secrets.DOCKERHUB_USERNAME) || '' }}
           # `tags` is a YAML block scalar, so a '#' here is CONTENT, not a
           # YAML comment -- metadata-action parses it. Since v6 only a
           # FULL-LINE '#' is treated as a comment; a trailing one is kept as
@@ -62,6 +81,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB_PUBLISH == 'true'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push
         uses: docker/build-push-action@v7
