@@ -19,6 +19,14 @@ docker run --rm -it ghcr.io/anyvm-org/anyvm --os freebsd
 > [!TIP]
 > Replace `--os freebsd` with your desired OS (e.g., `openbsd`, `netbsd`, `haiku`).
 
+### Run AnyVM on balena (community preview)
+
+The [AnyVM balena adapter](https://github.com/blackoutsecure/anyvm-balena-poc)
+runs an AnyVM guest as a balena service. Set `ANYVM_OS=debian` (the counterpart
+of `--os debian`) on a compatible ARM64 or x64 device. The adapter is maintained
+separately and does not change this Docker image. See the
+[balena deployment and publishing walkthrough](docs/balena.md).
+
 ---
 
 ## ✨ Features
