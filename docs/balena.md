@@ -152,8 +152,12 @@ x64:   Debian GNU/Linux 13 localhost ttyS0
 
 ![Cropped FreeBSD startup framebuffer from the published ARM64 Block, showing VirtIO initialization in a local TCG run](arm64-freebsd-boot.png)
 
-The screenshot is from the public ARM64 Block running locally with QEMU
-software emulation; it isn't a Dashboard or physical-device screenshot.
+The same setup reaching a root shell on the guest display:
+
+![FreeBSD 15.1 ARM64 login banner and root shell prompt on the guest framebuffer](arm64-freebsd-login.png)
+
+Both screenshots are from the public ARM64 Block running locally with QEMU
+software emulation; they aren't Dashboard or physical-device screenshots.
 Both physical test devices were restored to their original release and pin.
 The experimental Pi 3 run used a 512 MiB guest with an undervoltage warning;
 the 256 MiB trial failed. Use stable power and more headroom for your demo.
